@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Part 6 – Events Lab</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 2rem; color: #2b2b2b; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    h1 { grid-column: 1 / -1; color: #6b3e26; margin: 0; }
+    h2 { margin-top: 0; font-size: 1.1rem; color: #6b3e26; }
+    .box { border: 3px solid; border-radius: 10px; padding: 1.25rem; }
+    #outer  { border-color: #e0567a; background: #fdeef2; }
+    #middle { border-color: #4f6bed; background: #eef1fd; }
+    #inner  { font: inherit; font-weight: 700; padding: 0.6rem 1.2rem; border: 3px solid #2ea66f; background: #eefaf3; border-radius: 8px; cursor: pointer; }
+    .label { font-family: Consolas, monospace; font-size: 0.85rem; margin: 0 0 0.6rem; }
+    #log { font-family: Consolas, monospace; font-size: 0.9rem; background: #1e1e2e; color: #dfe6f3; border-radius: 8px; padding: 1rem; min-height: 14rem; white-space: pre-wrap; margin: 0; }
+    .toolbar button { font: inherit; margin: 0.25rem 0.25rem 0 0; }
+    #drinks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    #drinks button { font: inherit; padding: 0.3rem 0.8rem; }
+    #key-box { width: 100%; padding: 0.5rem; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Part 6 – Events Lab</h1>
+
+  <section>
+    <h2>A. Bubbling: one click, three listeners</h2>
+    <div id="outer" class="box">
+      <p class="label">div#outer</p>
+      <div id="middle" class="box">
+        <p class="label">div#middle</p>
+        <button id="inner" type="button">button#inner</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:1.5rem">B. Delegation: buttons added later</h2>
+    <ul id="drinks">
+      <li><button type="button">Espresso</button></li>
+      <li><button type="button">Chai</button></li>
+    </ul>
+    <p class="toolbar"><button type="button" id="add-drink">+ Add a new drink button</button></p>
+
+    <h2 style="margin-top:1.5rem">C. Keyboard events</h2>
+    <label for="key-box">Type here:</label>
+    <input id="key-box" type="text">
+  </section>
+
+  <section>
+    <h2>Log (newest at the bottom)</h2>
+    <pre id="log"></pre>
+    <p class="toolbar"><button type="button" id="clear-log">Clear log</button></p>
+  </section>
+
+  <script>
+    // ---------- helper: write a line in the log box (and the console) ----------
+    const logBox = document.querySelector('#log');
+    function log(text) {
+      logBox.textContent += text + '\n';
+      console.log(text);
+    }
+    document.querySelector('#clear-log').addEventListener('click', () => { logBox.textContent = ''; });
+
+    // =================================================================
+    // A. BUBBLING – the same click event travels from the button UP
+    // =================================================================
+    for (const id of ['outer', 'middle', 'inner']) {
+      document.getElementById(id).addEventListener('click', (event) => {
+        log(`${id}: target = ${event.target.id || event.target.tagName}, currentTarget = ${event.currentTarget.id}`);
+
+        // EXPERIMENT A2: remove the two slashes on the next line, save, click the button again
+        // if (id === 'middle') event.stopPropagation();
+      });
+    }
+
+    // =================================================================
+    // B. DELEGATION
+    // =================================================================
+    const drinks = document.querySelector('#drinks');
+
+    // Version 1: one listener PER BUTTON (only for the buttons that exist now)
+    for (const button of drinks.querySelectorAll('button')) {
+      button.addEventListener('click', () => log(`Version 1 – you chose ${button.textContent}`));
+    }
+
+    // EXPERIMENT B2: remove the /* and */ around Version 2, save, and test again
+    /*
+    drinks.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      log(`Version 2 – you chose ${button.textContent}`);
+    });
+    */
+
+    let count = 0;
+    document.querySelector('#add-drink').addEventListener('click', () => {
+      count += 1;
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button">New drink ${count}</button>`;
+      drinks.append(li);
+    });
+
+    // =================================================================
+    // C. KEYBOARD
+    // =================================================================
+    const keyBox = document.querySelector('#key-box');
+    keyBox.addEventListener('keydown', (event) => {
+      log(`keydown: key = "${event.key}"`);
+      // EXPERIMENT C2: stop the user from typing digits. Write your code here.
+    });
+    keyBox.addEventListener('input', () => log(`input: value is now "${keyBox.value}"`));
+  </script>
+</body>
+</html>

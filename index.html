@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Byte Café – Campus Coffee &amp; Code</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- A module script is deferred automatically: it runs after the HTML has been parsed -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <a href="#top" class="logo" id="top">
+      <img src="images/logo.svg" alt="" width="40" height="40">
+      <span>The Byte Café</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#order">Order <span class="order-count" id="order-count">0</span></a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <p class="greeting" id="greeting">Welcome!</p>
+    <h1>Coffee, Code &amp; Community</h1>
+    <p class="tagline">The campus café where every cup comes with free Wi-Fi and good ideas.</p>
+    <p class="open-status" id="open-status"></p>
+    <a href="#menu" class="btn btn-primary">See the menu</a>
+  </section>
+
+  <main>
+
+    <!-- ================= MENU (rendered by JavaScript) ================= -->
+    <section id="menu" class="menu">
+      <h2>Our Menu</h2>
+
+      <div class="menu-tools">
+        <div class="filters" role="group" aria-label="Filter the menu by category">
+          <button type="button" class="filter is-active" data-category="all">All</button>
+          <button type="button" class="filter" data-category="drinks">Drinks</button>
+          <button type="button" class="filter" data-category="food">Food</button>
+          <button type="button" class="filter" data-category="snacks">Snacks</button>
+        </div>
+        <div class="search">
+          <label for="search">Search the menu</label>
+          <input id="search" type="search" placeholder="e.g. chai" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="status" id="menu-status" aria-live="polite">Loading the menu…</p>
+
+      <table class="menu-table">
+        <caption>Prices include VAT</caption>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Description</th>
+            <th scope="col">Size</th>
+            <th scope="col">Price (KSh)</th>
+            <th scope="col"><span class="visually-hidden">Order</span></th>
+          </tr>
+        </thead>
+        <tbody id="menu-body">
+          <!-- rows are created by JavaScript (Part 4) -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================= ORDER (rendered by JavaScript) ================= -->
+    <section id="order" class="order">
+      <h2>Your Order</h2>
+      <div class="order-panel">
+        <p class="order-empty" id="order-empty">Your order is empty. Add something from the menu.</p>
+        <ul class="order-list" id="order-list">
+          <!-- items are created by JavaScript (Part 6) -->
+        </ul>
+        <p class="order-total">Total: <strong id="order-total">KSh 0</strong></p>
+        <button type="button" class="btn btn-secondary" id="clear-order">Clear order</button>
+      </div>
+    </section>
+
+    <!-- ================= EVENTS (list) ================= -->
+    <section id="events" class="events">
+      <h2>Upcoming Events</h2>
+      <ol class="event-list">
+        <li><strong>Monday</strong> – Beginners' HTML &amp; CSS Clinic <span class="tag">Free</span></li>
+        <li><strong>Wednesday</strong> – JavaScript Study Group</li>
+        <li><strong>Friday</strong> – Hackathon Warm-up Night <span class="tag">Members</span></li>
+        <li><strong>Saturday</strong> – Open Mic: Demo Your Project</li>
+      </ol>
+    </section>
+
+    <!-- ================= CONTACT (form) ================= -->
+    <section id="contact" class="contact">
+      <h2>Book a Table</h2>
+      <form class="booking-form" id="booking-form" action="#" method="post">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" required minlength="3" aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" required aria-describedby="date-error">
+        <p class="error" id="date-error"></p>
+
+        <label for="guests">Guests</label>
+        <input id="guests" name="guests" type="number" min="1" max="12" value="2" required aria-describedby="guests-error">
+        <p class="error" id="guests-error"></p>
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="4" maxlength="200" aria-describedby="message-count"></textarea>
+        <p class="hint" id="message-count">0 / 200 characters</p>
+
+        <button type="submit" class="btn btn-primary">Send booking</button>
+      </form>
+      <p class="booking-result" id="booking-result" role="status"></p>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <p>&copy; <span id="year">2026</span> The Byte Café · Student Centre, Ground Floor</p>
+    <p>Open Mon–Sat, 7:00 am – 9:00 pm</p>
+  </footer>
+
+</body>
+</html>

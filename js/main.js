@@ -10,7 +10,6 @@ import {
   formatPrice, greeting, isOpen, filterByCategory, searchItems,
   orderTotal, countItems, addToOrder, removeFromOrder,
 } from './logic.js';
-import { menu as menuData } from './menu-data.js';   // PART 8: delete this line
 
 console.log('main.js is running');                    // PART 0: check the console
 
@@ -33,7 +32,7 @@ const now = new Date();
 // ---------------------------------------------------------------------
 // Application state: the data the page is drawn from
 // ---------------------------------------------------------------------
-let menu = menuData;           // PART 8: change to  let menu = [];
+let menu = [];
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
 let order = [];                // PART 6: change to  let order = loadOrder();
@@ -75,7 +74,7 @@ function createRow(item) {
 
 // 4b. Empty the table body, then add one row per visible item
 function renderMenu() {
-  const visible = menu;        // PART 5: filter by category and search text
+  const visible = searchItems(filterByCategory(menu, category), searchText);
 
   menuBody.replaceChildren(...visible.map(createRow));
 
@@ -87,10 +86,19 @@ function renderMenu() {
 // ---------------------------------------------------------------------
 // PART 5 – Events: filter buttons and the search box
 // ---------------------------------------------------------------------
-// 5a. Filter buttons (one listener on .filters)
+document.querySelector('.filters').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-category]');
+  if (!button) return;
+  category = button.dataset.category;
+  document.querySelectorAll('.filter').forEach((item) => item.classList.toggle('is-active', item === button));
+  renderMenu();
+});
 
 
-// 5b. Search box ("input" event)
+document.querySelector('#search').addEventListener('input', (event) => {
+  searchText = event.target.value;
+  renderMenu();
+});
 
 
 
@@ -100,7 +108,12 @@ function renderMenu() {
 const orderList = document.querySelector('#order-list');
 const orderEmpty = document.querySelector('#order-empty');
 
-// 6a. ONE click listener on menuBody for every Add button
+menuBody.addEventListener('click', (event) => {
+  const button = event.target.closest('.add-btn');
+  if (!button) return;
+  const item = menu.find((entry) => String(entry.id) === button.dataset.id);
+  if (item) { order = addToOrder(order, item); saveOrder(); renderOrder(); }
+});
 
 
 // 6b. Draw the order (given – read it carefully, you will be asked about it)
@@ -122,10 +135,18 @@ function renderOrder() {
   document.querySelector('#order-count').textContent = countItems(order);
 }
 
-// 6c. Remove buttons (delegation on orderList) and the "Clear order" button
+orderList.addEventListener('click', (event) => {
+  const button = event.target.closest('.remove-btn');
+  if (!button) return;
+  order = removeFromOrder(order, Number(button.dataset.id)); saveOrder(); renderOrder();
+});
+document.querySelector('#clear-order').addEventListener('click', () => { order = []; saveOrder(); renderOrder(); });
 
 
-// 6d. saveOrder() and loadOrder() with localStorage
+function saveOrder() { localStorage.setItem('byteCafeOrder', JSON.stringify(order)); }
+function loadOrder() {
+  try { return JSON.parse(localStorage.getItem('byteCafeOrder') || '[]'); } catch { return []; }
+}
 
 
 
@@ -135,38 +156,65 @@ function renderOrder() {
 const form = document.querySelector('#booking-form');
 const result = document.querySelector('#booking-result');
 
-// 7a. Turn off the browser's own bubbles: we show our own messages
+form.noValidate = true;
 
 
 // 7b. messageFor(input): return a message for the first problem, or ''
 function messageFor(input) {
   const v = input.validity;
   if (v.valueMissing) return 'Please fill in this field.';
-  // TODO 7b: typeMismatch, tooShort, rangeUnderflow / rangeOverflow, customError
+  if (v.typeMismatch) return 'Please enter a valid email address.';
+  if (v.tooShort) return `Please enter at least ${input.minLength} characters.`;
+  if (v.rangeUnderflow) return `Minimum value is ${input.min}.`;
+  if (v.rangeOverflow) return `Maximum value is ${input.max}.`;
+  if (v.customError) return input.validationMessage;
   return '';
 }
 
-// 7c. checkField(input): show the message under the field; return true if valid
+function checkField(input) {
+  const message = messageFor(input);
+  const error = document.querySelector(`#${input.id}-error`);
+  if (error) error.textContent = message;
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+  return !message;
+}
 
 
-// 7d. Check each input when the user leaves it ("blur")
+form.querySelectorAll('input, textarea').forEach((input) => input.addEventListener('blur', () => checkField(input)));
 
 
-// 7e. Character counter for the message box
+document.querySelector('#message').addEventListener('input', (event) => {
+  document.querySelector('#message-count').textContent = `${event.target.value.length} / 200 characters`;
+});
 
 
-// 7f. On submit: stop the page reloading, check every field, show the result
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const valid = [...form.querySelectorAll('input, textarea')].map(checkField).every(Boolean);
+  result.textContent = valid ? 'Thanks! Your booking request is ready.' : 'Please correct the highlighted fields.';
+});
 
 
 
 // ---------------------------------------------------------------------
 // PART 8 – Load the menu with fetch() and async/await
 // ---------------------------------------------------------------------
-// 8a. async function loadMenu() { … }
+async function loadMenu() {
+  try {
+    const response = await fetch('./data/menu.json');
+    if (!response.ok) throw new Error(`Menu request failed (${response.status})`);
+    menu = await response.json();
+    menuStatus.textContent = '';
+    renderMenu();
+  } catch (error) {
+    console.error('Could not load menu:', error);
+    menuStatus.textContent = 'The menu could not load. Refresh the page or try again later.';
+  }
+}
 
 
 // ---------------------------------------------------------------------
 // Start the page
 // ---------------------------------------------------------------------
-renderMenu();                  // PART 8: replace with loadMenu();
+loadMenu();
 renderOrder();

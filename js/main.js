@@ -51,9 +51,25 @@ function createRow(item) {
   const name = document.createElement('td');
   name.textContent = item.name;
 
-  // TODO 4a: description, size, price (with class "num") and the Add button cell
+  const description = document.createElement('td');
+  description.textContent = item.description;
 
-  tr.append(name);             // TODO 4a: append all five cells
+  const size = document.createElement('td');
+  size.textContent = item.size;
+
+  const price = document.createElement('td');
+  price.className = 'num';
+  price.textContent = formatPrice(item.price);
+
+  const action = document.createElement('td');
+  const addButton = document.createElement('button');
+  addButton.type = 'button';
+  addButton.className = 'add-btn';
+  addButton.dataset.id = item.id;
+  addButton.textContent = 'Add';
+  action.append(addButton);
+
+  tr.append(name, description, size, price, action);
   return tr;
 }
 
@@ -61,9 +77,11 @@ function createRow(item) {
 function renderMenu() {
   const visible = menu;        // PART 5: filter by category and search text
 
-  // TODO 4b
+  menuBody.replaceChildren(...visible.map(createRow));
 
-  // TODO 5c: update menuStatus ("Showing 4 of 12 items" / "No items match your search.")
+  menuStatus.textContent = visible.length
+    ? `Showing ${visible.length} of ${menu.length} items`
+    : 'No items match your search.';
 }
 
 // ---------------------------------------------------------------------

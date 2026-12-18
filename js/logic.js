@@ -9,7 +9,7 @@
 // 2a. Format a price in shillings: 1250 -> "KSh 1,250"
 //     Hint: a template literal and (1250).toLocaleString('en-KE') gives "1,250"
 export function formatPrice(amount) {
-  // TODO 2a
+  return `KSh ${amount.toLocaleString('en-KE')}`;
 }
 
 // 2b. Greeting for an hour of the day (0–23)
